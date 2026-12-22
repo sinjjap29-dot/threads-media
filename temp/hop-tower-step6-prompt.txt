@@ -1,0 +1,64 @@
+폴짝 타워 Step 6 작업 지시문
+
+브랜치: `claude/bold-meitner-ko1shb` (이전 커밋: `b96d40b`)
+목표:
+1) 문제 많던 헬멧(`helmet`) 제거
+2) 선글라스(`sunglass`)를 모자 탭 → 악세사리 탭으로 이동
+3) 새 모자 2종(`beret` 베레모, `flowercrown` 꽃 화관) 추가
+4) 등 뒤에 손수건처럼 삐죽 솟아 어색했던 망토 2종(`redcape`, `starcape`)을 제거하고, 대칭형 날개 2종(`angelwings` 천사 날개, `starwings` 별빛 날개)으로 교체
+
+첨부/다운로드 에셋 (모두 512×512 투명 PNG, 기존 따뜻한 갈색 외곽선·파스텔 화풍):
+- 압축파일: https://raw.githubusercontent.com/sinjjap29-dot/threads-media/main/temp/hop-tower-step6-assets.zip
+- 미리보기 시트: https://raw.githubusercontent.com/sinjjap29-dot/threads-media/main/temp/hop-tower-step6-sheet.png
+
+압축 안 파일 4개 → `hop-tower/public/assets/costumes/`에 그대로 복사:
+- `hat_beret.png` (bb=[36, 99, 475, 412])
+- `hat_flowercrown.png` (bb=[36, 145, 475, 365])
+- `acc_angelwings.png` (bb=[36, 143, 475, 367])
+- `acc_starwings.png` (bb=[36, 102, 475, 409])
+
+구체 수정 사항:
+
+1. 삭제 및 환불 처리 (`REMOVED`)
+- `hop-tower/public/assets/costumes/hat_helmet.png`, `acc_redcape.png`, `acc_starcape.png` 삭제
+- `ITEMS`, `ITEM_ART`, `RIG.*.fit`에서 `helmet`, `redcape`, `starcape` 관련 코드·주석·구멍(`hole`) 마스킹 로직 모두 제거
+- `REMOVED`에 `helmet: 200`, `redcape: 250` 추가 (기존 저장 데이터에 있으면 코인 환불 + 착용 해제)
+- 기존 저장 데이터에 `starcape`(한정)가 착용돼 있어도 오류 없이 착용 해제되도록 마이그레이션 처리
+
+2. 탭 구성 및 아이템 정의 (`ITEMS`, `ITEM_ART`)
+최종 탭 구성: 모자 6개 / 옷 5개 / 악세사리 6개
+
+[모자 `hat` — 6개]
+- `ribbon` (리본, free, score) — 유지
+- `flowercrown` (꽃 화관, coin, 150, `eff: { k: ['gauge'], b: 0.03, i: 0.01 }`) — 신규 (`sunglass` 효과 승계)
+- `beret` (베레모, coin, 200, `eff: { k: ['heart'], b: 0.1, i: 0.04 }`) — 신규 (`helmet` 효과 승계)
+- `wizard` (마법사 모자, coin, 250, fever) — 유지
+- `crown` (왕관, coin, 400, coin) — 유지
+- `halo` (천사 링, premium, rescue) — 유지
+
+[옷 `outfit` — 5개]
+- 기존 손그림 40장(`OUTFIT_ART`) 그대로 유지
+
+[악세사리 `acc` — 6개]
+- `bowtie` (나비넥타이, free, combo) — 유지
+- `brooch` (별 브로치, coin, 120, bonus) — 유지
+- `scarf` (목도리, coin, 150, heart) — 유지
+- `sunglass` (선글라스, coin, 150, `eff: { k: ['gauge'], b: 0.03, i: 0.01 }`) — `slot: 'hat'` → `'acc'` 이동 (파일 `hat_sunglass.png` 그대로 써도 됨)
+- `angelwings` (천사 날개, coin, 250, `eff: { k: ['feverT'], b: 0.1, i: 0.04 }`) — 신규 (`redcape` 효과 승계)
+- `starwings` (별빛 날개, premium, 0, `eff: { k: ['step'], b: 0.05, i: 0.02 }`) — 신규 (`starcape` 효과 승계)
+
+3. 착용 위치·정렬 기준 (8친구 전수 확인)
+- `beret` (베레모): 머리 꼭대기(`hd`) 위에 살짝 비스듬히 얹기. 눈·눈썹·귀를 가리지 않도록 `w`와 `d`를 친구별로 맞추고, 유니콘(별이)은 뿔 옆/뒤쪽으로 자연스럽게 비껴 씌워 뿔이 그대로 보이게 조정.
+- `flowercrown` (꽃 화관): 머리 윗부분/이마 상단(`hd`)에 가볍게 얹는 형태. 어떤 친구도 눈을 가리지 않고, 별이 뿔·귀와 어색하게 겹치지 않도록 조정.
+- `angelwings` / `starwings` (날개): 캐릭터 **몸 뒤**(`back: true`) 등 중앙(`bk`)에 **수평 대칭**으로 배치(기존 망토처럼 82° 회전시키지 말 것!). 양쪽 날개가 어깨·등 양옆으로 또렷하게 뻗어 보이도록 `w`를 충분히 크게 잡아 줄 것(최소 몸통 폭보다 양옆으로 날개 끝이 시원하게 드러나야 함).
+- 옷장 화면(360×640, 390×844, 320×568, 412×915)에서 모자·악세사리 탭 모두 6개 카드가 3×2 격자로 깔끔하게 들어오고, 하단 효과 설명·버튼 2개가 안 잘리게 유지할 것.
+
+4. 테스트 및 보고 규칙
+- 기존 `full`, `Step 1~5` 테스트에서 `helmet`, `redcape`, `starcape`, `sunglass`(탭 위치) 관련 검증을 Step 6 기준으로 갱신하고 Step 6 테스트 추가:
+  - 새 PNG 4장(512×512) 로드 확인
+  - `helmet`/`redcape`/`starcape`가 `ITEMS`에 없고 `REMOVED` 환불·착용 해제가 정상 동작하는지 확인
+  - `sunglass`가 `acc` 탭에 표시되는지, `hat` 6개 / `outfit` 5개 / `acc` 6개인지 확인
+  - 네 화면 크기에서 탭 3개 모두 버튼·설명 잘림 없는지 확인
+- `http`와 `file://` 둘 다 전체 테스트 통과 확인
+- 보고 시 8친구 × (베레모 / 꽃 화관 / 천사 날개 / 별빛 날개) 착용 캡처 시트 + 360×640 옷장(모자·악세사리 탭) 캡처를 함께 첨부
+- 완료 후 `claude/bold-meitner-ko1shb` 브랜치에만 커밋·푸시하고, `main` 머지와 공개 링크 업데이트는 하지 말고 대기할 것
