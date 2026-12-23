@@ -1,0 +1,67 @@
+폴짝 타워 Step 7: 캐릭터별 맞춤 에셋 96장 전량 적용 + CLAUDE.md 영구 규칙 등록
+
+저장소: sinjjap29-dot/merge-garden
+작업 브랜치: claude/bold-meitner-ko1shb (현재 최신 커밋 7799b3b, Step 6 완료 상태)
+작업 대상 폴더: hop-tower/
+
+==================================================
+1. CLAUDE.md 영구 규칙 등록 (저장소 루트 CLAUDE.md)
+==================================================
+아래 규칙을 저장소 루트 CLAUDE.md에 영구 규칙으로 추가해 주세요. 앞으로 모든 착용 에셋 작업에 반드시 적용됩니다.
+- 공용 PNG 한 장을 캐릭터 위에 좌표·회전만 바꿔 스티커처럼 얹는 방식은 절대 금지합니다.
+- 모자·옷·악세사리 등 모든 착용 아이템은 반드시 8친구 각각의 체형·귀·뿔·시점 각도(3/4 옆 각도: cat·dino·puppy·unicorn / 정면: rabbit·panda·bear·penguin)에 맞춘 전용 에셋으로 제작·적용합니다.
+- 작업 완료 전 반드시 8친구 착용 결과 시트(로비·옷장·인게임)를 직접 눈으로 검수해 어긋남·관통·겹침이 없는지 확인하고 보고합니다.
+
+==================================================
+2. 맞춤 에셋 96장 다운로드 및 배치
+==================================================
+아래 3개 ZIP(각 32장, 총 96장)을 내려받아 압축 해제하세요.
+모든 파일은 512×512 RGBA 투명 PNG이며, 파일명 규칙은 `{item}_{char}.png` 입니다.
+
+- 1묶음 (beret · flowercrown · angelwings · starwings × 8친구):
+  https://raw.githubusercontent.com/sinjjap29-dot/threads-media/main/temp/hop-tower-batch1-32.zip
+- 2묶음 (sunglass · ribbon · wizard · crown × 8친구):
+  https://raw.githubusercontent.com/sinjjap29-dot/threads-media/main/temp/hop-tower-batch2-32.zip
+- 3묶음 (halo · bowtie · brooch · scarf × 8친구):
+  https://raw.githubusercontent.com/sinjjap29-dot/threads-media/main/temp/hop-tower-batch3-32.zip
+
+캐릭터 ID(8): cat, dino, rabbit, puppy, panda, bear, penguin, unicorn
+아이템 ID(12):
+- 모자(6): beret, flowercrown, ribbon, wizard, crown, halo
+- 악세사리(6): sunglass, bowtie, brooch, scarf, angelwings, starwings
+
+※ 중요 구조 안내:
+ZIP 안의 96장은 기존 `OUTFIT_ART`의 옷 40장과 마찬가지로 "해당 아이템을 착용한 완성형 캐릭터 512×512 RGBA PNG"입니다.
+
+참고용 검수 시트:
+- 1묶음: https://raw.githubusercontent.com/sinjjap29-dot/threads-media/main/temp/hop-tower-batch1-sheet-8x4.jpg
+- 2묶음: https://raw.githubusercontent.com/sinjjap29-dot/threads-media/main/temp/hop-tower-batch2-sheet-8x4.jpg
+- 3묶음: https://raw.githubusercontent.com/sinjjap29-dot/threads-media/main/temp/hop-tower-batch3-sheet-8x4.jpg
+
+==================================================
+3. 코드 연동 (hop-tower/index.html)
+==================================================
+기존 공용 스티커 얹기(`ITEM_ART` anchor 좌표/회전/flip/split 방식) 대신, 96장 캐릭터별 맞춤 에셋을 연결하세요.
+
+1) `hop-tower/public/assets/costumes/fit/` 폴더에 96장을 배치합니다(또는 구조에 맞게 정리).
+2) `OUTFIT_ART`와 동일한 키 규칙(`'{char}|{item}'`)으로 `HAT_ART`(48장), `ACC_ART`(48장) 매핑을 구성합니다.
+   - 주의: 옷(`outfit`) + 모자(`hat`) + 악세사리(`acc`)를 **동시에 착용**했을 때 서로 덮어써서 사라지지 않아야 합니다!
+   - 권장 구현 방식:
+     - 맨몸 캐릭터(`char_0X_{char}.png`)와 `{item}_{char}.png`의 픽셀 차이(또는 정렬/마스크)로 아이템 착용 전용 레이어를 깔끔하게 분리해 합성하거나,
+     - 최소한 `angelwings`·`starwings`는 몸(및 옷) 뒤쪽 레이어로, 모자·선글라스·리본·목도리·나비넥타이·별 브로치는 몸/옷 앞쪽 레이어로 자연스럽게 합성되게 처리하세요.
+     - 픽셀 diff 추출 시 캐릭터 원본 색/외곽선이 지글거리거나 얼룩지지 않도록 꼼꼼히 확인하고, 정렬 오차가 있으면 반드시 보정하세요.
+     - 만약 자동 diff만으로 얼룩이 남는 컷이 있으면 **절대 대충 덮어쓰지 말고**, 어떤 컷에서 문제가 있었는지 목록으로 솔직하게 보고해 주세요.
+3) 옷장 탭(미리보기 카드 포함)은 기존 아이템 아이콘을 쓰되, 캐릭터 미리보기 영역·로비·인게임에서는 항상 해당 캐릭터에 맞는 맞춤 에셋으로 렌더링되게 합니다.
+   - 기존 `OUTFIT_ART` 40종과도 충돌 없이 함께 작동해야 합니다.
+   - 구 공용 `ITEM_ART` anchor 기반 스티커 합성은 이 12개 아이템에 대해 완전히 끄세요(fallback으로라도 스티커처럼 떠 있게 두지 않기).
+4) 로딩 화면·`http://`·`file://` 환경에서 모두 깨짐 없이 로드되는지 확인하세요. (96장 전체를 초기 로딩에 다 막으면 느려질 수 있으므로, 현재 선택 캐릭터 우선 로드 + 나머지 백그라운드 로드 방식을 유지하세요.)
+
+==================================================
+4. 테스트 및 검수 보고
+==================================================
+- 320×568 ~ 412×915 모바일 화면에서 로비·옷장(모자/옷/악세사리 탭 전환 및 하단 버튼)·인게임 모두 확인하세요.
+- 8친구 전부에 대해:
+  1) 모자 단독 착용, 악세사리 단독 착용
+  2) 옷 + 모자 + 악세사리(날개 포함) 3파츠 동시 착용
+  결과를 캡처 시트로 만들어 직접 눈으로 검수하고 완료 보고에 첨부해 주세요.
+- `main` 머지는 하지 말고 현재 브랜치(`claude/bold-meitner-ko1shb`)에 커밋·푸시한 뒤 커밋 해시와 변경 요약, 테스트 결과, 아쉬운 조합이 있으면 그대로 보고해 주세요.
