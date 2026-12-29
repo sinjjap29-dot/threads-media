@@ -1,0 +1,45 @@
+# 폴짝 타워 Step 20: 폰트 앱 내장 + Android 빌드 점검 + AdMob 어댑터 뼈대 + 스토어 스크린샷 5장
+
+기준 커밋: `9a88147` (브랜치 `claude/bold-meitner-ko1shb`, `main`은 아직 미머지)
+목표: Google Play 개인 개발자 계정 출시 직전 단계로, 오프라인 폰트 내장·Android/Capacitor 빌드 점검·AdMob 보상형 광고 어댑터 뼈대·스토어 등록용 실제 스크린샷 5장을 한 번에 준비한다.
+
+## 0. 지키기
+- 게임 플레이 밸런스·에셋(착용 아이템 56장 등)·결제 가격은 건드리지 마.
+- `main` 머지나 외부 스토어 업로드는 하지 마. 현재 브랜치(`claude/bold-meitner-ko1shb`)에만 커밋·푸시하고 공개 아티팩트에 반영해.
+- 실제 이메일·전화번호·광고 ID(운영 키)는 절대 넣지 마. AdMob ID는 Google 공식 테스트 ID 또는 빈 플레이스홀더만 사용해.
+
+## 1. Google Fonts 앱 내장 (오프라인·개인정보 깔끔화)
+- 현재 `index.html` / `public/privacy.html`이 Google Fonts CDN을 참조하고 있다면, 실제 사용 중인 폰트 파일(woff2, 필요한 굵기만 subset 또는 최소 용량)을 프로젝트 내부 `assets/fonts/`에 내장해 `@font-face`로 로드해.
+- 외부 Google Fonts `<link>` 요청을 제거하고, 오프라인(`file://` 및 네트워크 차단)에서도 로비·플레이·숫자·기록 카드·개인정보처리방침의 글꼴이 깨지지 않음을 확인해.
+- `public/privacy.html`의 Google Fonts 외부 전송 관련 문구도 실제 내장 상태에 맞게 정확히 수정해.
+
+## 2. Capacitor Android 빌드 점검
+- 현재 `capacitor.config.*`의 `webDir`이 `dist/prod`로 정확히 연결돼 있는지 확인해.
+- `npm run build:prod && npm run verify:prod` 통과 후 `npx cap sync android` 점검(Android 폴더가 없으면 추가 가능 여부 및 필요 패키지/SDK/JDK 버전 현황을 `docs/android-build.md`에 정확히 기록, 있는 환경이면 debug 빌드까지 시도).
+- 빌드 환경 제한으로 APK 직접 생성이 불가하면 억지로 우회하지 말고, 로컬 PC에서 그대로 실행할 3~5줄 명령과 누락 도구만 `docs/android-build.md`에 명확히 적어.
+- `appId`, `appName`(`폴짝 타워`), 세로 고정(`portrait`), 상태바/노치(`safe-area`) 설정을 점검·기록해.
+
+## 3. AdMob 보상형 광고 어댑터 뼈대 (가족 정책 안전)
+- 기존 `AdProvider` 인터페이스를 유지한 채 `AdMobAds` 어댑터 뼈대(`src/ads/admob-adapter.js` 등)를 추가해.
+- 실제 운영 SDK/키는 아직 붙이지 않고, `RemoteConfig.adsEnabled === true`이면서 네이티브 브리지(AdMob 플러그인)가 실제로 준비됐을 때만 버튼이 활성화되도록 연결해.
+- **아동용/가족 정책 필수 옵션 자리**: `tagForChildDirectedTreatment`, `maxAdContentRating: 'G'`, 비개인화 광고(`npa: true`) 옵션을 설정 객체 기본값으로 박아 두고 주석으로 명시해.
+- `build:prod`에서 네이티브 브리지가 없으면 지금처럼 광고 버튼이 조용히 숨겨지고, 무제한 패스(광고 없는 이어하기)는 그대로 유지돼야 해.
+- `config/remote-config.default.json`의 `adsEnabled`는 기본 `false` 유지.
+
+## 4. Google Play 스토어 등록용 실제 게임 스크린샷 5장 (1080×1920 PNG)
+- `build:dev` 또는 검수용 화면에서 실제 게임 엔진을 돌려 **1080×1920 (9:16)** 깨끗한 PNG 5장을 `docs/store-assets/screenshots/`에 저장해 (개발/테스트 패널 UI·디버그 문구 0건!).
+  1. `01_lobby.png` — 귀여운 메인 캐릭터와 로비 화면 (시작 버튼·타이틀 선명)
+  2. `02_gameplay.png` — 계단 점프 플레이 중 하트·층수·콤보가 잘 보이는 장면
+  3. `03_fever.png` — 피버/연속 점프 연출이 살아 있는 역동적인 장면
+  4. `04_shop.png` — 캐릭터·옷·모자 등 꾸미기 상점 화면
+  5. `05_record_card.png` — 기록 카드(층수·신기록 등) 저장 화면
+- 5장 모두 직접 눈 검수해서 글자 잘림·겹침·초록 잔상·디버그 요소가 없는지 확인하고, `docs/store-assets/screenshots/review_sheet.png` 한 장으로 모아 보여 줘.
+
+## 5. 테스트 & 보고
+- 기존 테스트 묶음 20개(`http` / `file`) + 신규 `step20` 검증(외부 Google Fonts 요청 0건, 오프라인 폰트 로드, `AdMobAds` 가족 정책 기본 옵션, `adsEnabled=false` 안전 숨김, 스크린샷 5장 해상도 1080×1920 및 파일 존재) 모두 **0 fail** 통과.
+- 커밋·푸시 후 아래만 간단히 보고해:
+  1. 커밋 해시 및 아티팩트 버전
+  2. 테스트 결과 (`http` / `file`)
+  3. Android 빌드 점검 결과 (APK 생성 여부 또는 로컬 필요 도구)
+  4. 스토어 스크린샷 5장 경로 + `review_sheet.png`
+  5. 폰트 내장으로 늘어난 번들 용량
