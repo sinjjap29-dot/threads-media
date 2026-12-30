@@ -1,0 +1,74 @@
+# 폴짝 타워 Step 21: 출시 패키지명 확정(com.noribit.hoptower) + 개인정보처리방침 확정 + Android 빌드/서명 키 안내 + 스토어 그래픽 반영
+
+기준 커밋: `eaae9c8` (Step 20 · 브랜치 `claude/bold-meitner-ko1shb`, `main`은 아직 미머지)
+목표: Google Play 개인 개발자 출시를 위한 마지막 준비 — 패키지명을 실제 출시용 `com.noribit.hoptower`로 확정하고, 개인정보처리방침을 실제 운영자 정보로 채우며, Android 빌드·개인 서명 키 안내를 최신화하고, 스토어 그래픽(앱 아이콘 A/B · 피처 그래픽)을 저장소 `docs/store-assets/`에 반영한다.
+
+## 0. 지키기
+- 게임 플레이 밸런스·에셋(착용 아이템 56장 등)·결제 가격은 건드리지 마.
+- `main` 머지, 외부 스토어 업로드, 실제 서명(키스토어 생성·서명 빌드)은 하지 마. 현재 브랜치(`claude/bold-meitner-ko1shb`)에만 커밋·푸시하고 공개 아티팩트에 반영해.
+- 앱 아이콘 A/B 중 어느 쪽을 쓸지는 태욱 님이 고른다. 여기서는 두 안을 모두 보관만 하고, 한쪽으로 확정하지 마.
+- 실제 비밀번호·개인 전화번호·실제 광고 ID(운영 키)는 넣지 마. 개인정보처리방침에는 운영자명 `노리비트 (Noribit)`와 문의 이메일 `nicecasting2505@gmail.com`만 넣는다.
+
+## 1. 패키지명(appId) 확정 — `com.noribit.hoptower`
+- `hop-tower/capacitor.config.json`의 `appId`를 `com.example.hoptower` → `com.noribit.hoptower` 로 바꿔.
+  - `appName`은 `폴짝 타워` 그대로, 나머지 설정(`webDir: dist/prod`, `backgroundColor`, `SystemBars` 등)은 유지.
+- 소스·문서·스크립트에서 `com.example.hoptower` 를 실제 출시용 값으로 정리해 (`tools/android-setup.mjs`의 `com.example.*` 경고 문구는 안전장치라 그대로 둬도 됨).
+- `hop-tower/public/manifest.json`의 `icons` 는 지금 `assets/char_01_cat.png` 임시값이다 — 아이콘 확정 전까지는 건드리지 말고, `docs/store-assets/README.md`에 "태욱 님 아이콘 선택 후 `public/assets/icon-512.png`로 복사하고 manifest 아이콘 교체" 안내만 남겨.
+- `android/` 폴더가 남아 있으면 지우고 `npm run android:init` 으로 **처음부터 다시 생성**해 (Capacitor 9.2.1 · Node 24 필요):
+  - `android/app/src/main/java/com/noribit/hoptower/...` 패키지 경로가 새 appId로 만들어졌는지 확인
+  - `npx cap sync android` 후 `AndroidManifest.xml`에 가로 고정(`sensorLandscape`) · `appCategory="game"` · 경고 없음 확인
+  - `android/` 는 지금처럼 저장소에 커밋하지 않아도 됨(로컬 확인용). 커밋 여부는 기존 .gitignore 정책 유지.
+
+## 2. `hop-tower/public/privacy.html` — 실제 출시용으로 확정
+- 운영자 표기: `[출시 전 개발자명 입력]` → **노리비트 (Noribit)** (1번 총칙 · 10번 보호책임자 모두). "개인 개발자" 문구는 "운영자 노리비트(Noribit)"에 맞게 자연스럽게 정비.
+- 문의 이메일: `[출시 전 이메일 입력]` → `nicecasting2505@gmail.com` (`mailto:` 링크 포함).
+- 시행일: `2027-01-01` → **`2026-12-30`** (상단 `#effDate`, 11번 방침의 변경, 주석까지 전부. "출시 일정에 따라 수정될 수 있어요" 같은 미정 문구는 제거하고 확정 문구로).
+- `<head>` 주석의 "출시 전에 채울 것 / 시행일은 실제 출시일에 맞춰 고칠 수 있습니다" 같은 임시 안내를 정리하고, 실제 확정된 값만 남겨.
+- 남은 플레이스홀더 문구(`[출시 전`, `2027-01-01` 등)가 파일 안에 0건이 되게 해. (더 이상 쓰지 않는 `.ph` 스타일이 남으면 정리해도 됨)
+- **AdMob 아동 대상 · 비개인화 광고 안내 보강**: 3-2 표의 AdMob 행과 4번 광고 안내에 아래 내용이 분명히 들어가게 정비해.
+  - 광고는 **선택형 보상형 광고만** (강제 전면 · 배너 · 앱 오프닝 없음)
+  - 요청 설정: 아동 대상 처리(`tagForChildDirectedTreatment: true`) · 동의 연령 미만 처리(`tagForUnderAgeOfConsent: true`) · **비개인화 광고(`npa: true`)** · 최대 광고 콘텐츠 등급 **G** — 이 설정으로만 요청
+  - 개인 맞춤 광고 · 리마케팅 · 광고 식별자 기반 추적 없음
+  - 광고 식별자(AD_ID) 권한을 쓰지 않음(매니페스트에서 제거)
+  - 광고 미포함 상태에서도 게임은 그대로 동작한다는 점, 광고 SDK는 출시 후 단계적으로 붙는다는 점은 실제 상태에 맞게 정확히.
+- 3-2 · 6번의 "출시 후 예정" 표시는 현재 실제 상태(AdMob 어댑터 뼈대만 있고 기본 `adsEnabled: false`)와 모순되지 않게 그대로 유지하거나 맞춰 써.
+- 푸터는 `© 2026 노리비트 (Noribit)` 로 정리.
+- 외부 글꼴·스크립트·분석 요청 0건 유지(Jua 앱 내장 `assets/fonts/jua-regular.woff2` 그대로).
+
+## 3. `hop-tower/docs/android-build.md` 최신화
+- 4-1 `appId` 절: 지금 값 `com.example.hoptower` placeholder 안내를 **확정된 `com.noribit.hoptower`** 기준으로 바꿔. "한 번 올리면 못 바꿈 · 이미 확정됨 · android 폴더는 새 appId로 재생성함"이라고 명확히.
+- 4-5 아이콘·스플래시 절: 스토어 그래픽 파일 경로(`docs/store-assets/icon_A_1024.png`, `icon_B_1024.png`, `feature_graphic_1024x500.png`)를 안내하고, 태욱 님 A/B 선택 후 `hop-tower/assets/icon.png`(1024×1024 풀블리드)로 복사 → `npx capacitor-assets generate --android` 로 아이콘·스플래시 일괄 생성하는 절차를 적어.
+- **개인 서명 키(업로드 키스토어 `.jks`) 생성 · 백업 안내** 절을 새로 추가해 (Windows PowerShell · macOS/Linux 둘 다):
+  - `keytool -genkeypair -v -keystore hoptower-upload.jks -alias hoptower -keyalg RSA -keysize 2048 -validity 10000` (JDK 21 keytool)
+  - 비밀번호는 비밀번호 관리자에 보관, **`.jks` · `key.properties` · 비밀번호를 저장소에 절대 커밋하지 않기** (`.gitignore` 에 `*.jks`, `key.properties` 추가 안내)
+  - 안전한 백업 2곳 이상(클라우드 + 오프라인/USB). 분실하면 업로드 키를 잃어 앱 업데이트가 불가능하니 Google Play **Play 앱 서명(Play App Signing)** 사용을 권장하고, Play Console 에서 업로드 키를 재설정하는 방법도 간단히.
+  - `bundleRelease` → `app-release.aab` 업로드 흐름은 기존 6번과 연결.
+- `hop-tower/docs/release-checklist.md`도 Step 21 내용에 맞춰 갱신:
+  - `appId` 확정 체크, 개인정보처리방침 플레이스홀더·시행일 체크(완료 표시), 아이콘 A/B 선택 대기 표시, 스토어 그래픽·문구 경로(`docs/store-assets/`) 반영.
+
+## 4. 스토어 그래픽 반영 (`hop-tower/docs/store-assets/`)
+아래 공개 URL에서 파일을 내려받아 저장소에 저장해 (먼저 `curl -sI` 로 HTTP 200 확인). 파일이 정상 PNG 인지 크기·해상도도 확인해.
+- `https://raw.githubusercontent.com/sinjjap29-dot/threads-media/main/temp/hop-tower-store/icon_A_512.png` → `docs/store-assets/icons/icon_A_512.png` (512×512, 하늘+치즈 캐릭터 폴짝)
+- `https://raw.githubusercontent.com/sinjjap29-dot/threads-media/main/temp/hop-tower-store/icon_B_512.png` → `docs/store-assets/icons/icon_B_512.png` (512×512, 노을/무지개 성+왕관 치즈)
+- `https://raw.githubusercontent.com/sinjjap29-dot/threads-media/main/temp/hop-tower-store/icon_A_1024.png` → `docs/store-assets/icons/icon_A_1024.png` (1024×1024 · 앱 내 안드로이드 아이콘 생성용)
+- `https://raw.githubusercontent.com/sinjjap29-dot/threads-media/main/temp/hop-tower-store/icon_B_1024.png` → `docs/store-assets/icons/icon_B_1024.png` (1024×1024)
+- `https://raw.githubusercontent.com/sinjjap29-dot/threads-media/main/temp/hop-tower-store/icon_AB_preview.png` → `docs/store-assets/icons/icon_AB_preview.png` (A/B 나란히 + 96px·라운드 미리보기)
+- `https://raw.githubusercontent.com/sinjjap29-dot/threads-media/main/temp/hop-tower-store/feature_graphic_1024x500.png` → `docs/store-assets/feature_graphic_1024x500.png` (1024×500 · '폴짝 타워' 타이틀 합성)
+- `https://raw.githubusercontent.com/sinjjap29-dot/threads-media/main/temp/hop-tower-store/feature_graphic_art_1024x500.png` → `docs/store-assets/feature_graphic_art_1024x500.png` (1024×500 · 글자 없는 아트 버전)
+- `https://raw.githubusercontent.com/sinjjap29-dot/threads-media/main/temp/hop-tower-store/store_listing_ko.md` → `docs/store-assets/store_listing_ko.md` (짧은 설명 35자 · 자세한 설명 1,574자 등록 문구 초안)
+- `docs/store-assets/README.md` 를 갱신해: 위 파일 목록·해상도·용도, 아이콘 A/B는 **태욱 님 선택 대기 중**이며 선택된 1024 파일을 `hop-tower/assets/icon.png` 로 복사해 `npx capacitor-assets generate --android` 실행한다는 안내, 스크린샷 5장(기존)과 함께 정리.
+
+## 5. 빌드 · 테스트
+- `npm run build:prod` · `npm run verify:prod` 통과 (기존 검사 전부 유지, `build:prod` 안에 새 Step 21 검사 추가).
+- Step 21 검사 항목 예시:
+  - `capacitor.config.json` `appId === 'com.noribit.hoptower'`, 소스·문서에 `com.example.hoptower` 잔존 0건(안전장치 경고 문구 제외)
+  - `public/privacy.html`: `노리비트`, `Noribit`, `nicecasting2505@gmail.com`, `2026-12-30` 존재 · `[출시 전`, `2027-01-01` 문구 0건 · `npa` / 아동 대상 설정 문구 존재 · 외부 요청 0건
+  - `docs/android-build.md`: `com.noribit.hoptower`, `keytool`, `.jks` 안내 존재
+  - `docs/store-assets/` 파일 존재 + 아이콘 512×512 · 피처 그래픽 1024×500 해상도 확인
+- 기존 회귀 테스트 묶음(`http` / `file`, Step 20까지 21묶음) 전부 **0 fail** 통과.
+- 커밋·푸시 후 아래만 간단히 보고해:
+  1. 커밋 해시 및 아티팩트 버전
+  2. 테스트 결과 (기존 묶음 + 신규 step21)
+  3. `npm run android:init` 재생성 결과 (새 패키지 경로 · 매니페스트 가로 고정/게임 분류 확인)
+  4. privacy.html 확정 값 요약 (운영자 · 이메일 · 시행일 · 플레이스홀더 0건)
+  5. docs/store-assets/ 에 저장된 파일 목록
